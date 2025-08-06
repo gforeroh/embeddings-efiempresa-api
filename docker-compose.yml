@@ -1,0 +1,15 @@
+version: "3.8"
+
+services:
+    postgres_service:
+        image: pgvector/pgvector:pg17
+        container_name: postgres_agent_ia
+        restart: always
+        environment:
+            POSTGRES_DB: agentia
+            POSTGRES_USER: agentia
+            POSTGRES_PASSWORD: JKHa9NUS9ahsdn2e0
+        volumes:
+            - ./config/schema_vector.sql:/docker-entrypoint-initdb.d/schema.sql
+        ports:
+            - 5439:5432
