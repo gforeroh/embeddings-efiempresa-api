@@ -25,13 +25,11 @@ class DocumentController extends Controller
         $filename = time() . '_' . $file->getClientOriginalName();
         $path = $file->storeAs('documents', $filename, 'public');
 
-        // Guarda en base de datos
         $document = Document::create([
             'name' => $file->getClientOriginalName(),
             'path' => $path,
         ]);
 
-        // Procesa el PDF
         $parser = new Parser();
         $pdf = $parser->parseFile(storage_path("app/public/{$path}"));
         $pages = $pdf->getPages();
@@ -39,12 +37,9 @@ class DocumentController extends Controller
         DB::beginTransaction();
 
         try {
-
             foreach ($pages as $index => $page) {
                 $content = $page->getText();
 
-                // Llama a la API de embeddings
-                // $embedding = $this->generateEmbedding($content);
                 $embedding = $this->huggingFace->generateEmbedding($content);
 
                 DocumentPage::create([
@@ -69,36 +64,5 @@ class DocumentController extends Controller
                 'error' => $e->getMessage(),
             ], 500);
         }
-    }
-
-    private function generateEmbedding(string $text): array
-    {
-        // dd($text);
-        // $response = Http::withToken(env('OPENAI_API_KEY'))
-        //     ->withHeaders([
-        //         'Content-Type' => 'application/json',
-        //     ])->post('https://api.openai.com/v1/embeddings', [
-        //         'input' => $text,
-        //         'model' => 'text-embedding-ada-002',
-        //     ]);
-
-        // if ($response->failed()) {
-        //     throw new \Exception('Error al generar el embedding.');
-        // }
-
-        $response = [
-            'data' => [
-                [
-                    'embedding' => array_fill(0, 1536, 0.1234), // simula un vector
-                    'index' => 0,
-                    'object' => 'embedding'
-                ]
-            ],
-            'object' => 'list',
-            'model' => 'text-embedding-ada-002'
-        ];
-
-        // return $response->json('data.0.embedding');
-        return $response['data'][0]['embedding'];
     }
 }

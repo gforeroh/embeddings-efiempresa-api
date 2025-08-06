@@ -23,20 +23,15 @@ class AuthController extends Controller
                 return ApiResponseClass::authFailResponse(false, 'Credenciales no válidas', [], 401);
             }
 
-            // Get the authenticated user.
-            // $user = Auth::user();
             $user = User::find(Auth::id());
 
-            // Recibir expiresInMins desde la solicitud o usar el valor por defecto
             $expiresInMins = $request->input('expires_in_mins', config('jwt.ttl'));
 
-            // Definir la expiración manualmente en los claims
             $customClaims = [
                 'role' => $user->role,
                 'exp' => now()->addMinutes($expiresInMins)->timestamp
             ];
 
-            // (optional) Attach the role to the token.
             $accessToken = JWTAuth::claims($customClaims)->fromUser($user);
             $refreshToken = JWTAuth::fromUser($user);
 
